@@ -17,12 +17,12 @@ class CreateNewUser implements CreatesNewUsers
      * Validate and create a newly registered user.
      *
      * @param  array<string, string>  $input
+     * @return User
      *
      * @throws ValidationException
      */
     public function create(array $input): User
     {
-        // 1. バリデーションに name_kanji と name_kana を追加
         Validator::make($input, [
             'name'       => ['required', 'string', 'max:255'],
             'name_kanji' => ['required', 'string', 'max:255'],
@@ -37,7 +37,6 @@ class CreateNewUser implements CreatesNewUsers
             'password' => $this->passwordRules(),
         ])->validate();
 
-        // 2. User::create 時にも各項目を渡すように変更
         return User::create([
             'name'       => $input['name'],
             'name_kanji' => $input['name_kanji'],

@@ -4,6 +4,8 @@
 
         <div class="space-y-2 mb-6 text-xl text-gray-800">
             <p>商品名：{{ $product->product_name }}</p>
+            {{-- 【修正】company->name を参照するように変更 --}}
+            <p>会社名：{{ $product->company->name ?? 'TNG' }}</p>
             <p>説明：{{ $product->description }}</p>
             <p>金額：¥{{ number_format($product->price) }}</p>
             
@@ -14,7 +16,7 @@
                     <span class="text-red-600 font-bold">売り切れ</span>
                 @endif
             </p>
-            <p>会社：{{ $product->company->company_name ?? 'TNG' }}</p>
+            
         </div>
 
         <div class="mb-6 flex flex-col items-start">
@@ -46,7 +48,6 @@
                 <form method="POST" action="{{ route('cart.add') }}" class="inline">
                     @csrf
                     <input type="hidden" name="product_id" value="{{ $product->id }}">
-                    {{-- btn-blue に統一しました --}}
                     <button type="submit" class="btn-blue">
                         カートに追加する
                     </button>

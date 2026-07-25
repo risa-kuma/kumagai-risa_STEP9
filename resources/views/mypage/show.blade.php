@@ -16,12 +16,12 @@
         <p class="mb-2">説明：{{ $product->description }}</p>
         <p class="mb-4">金額：¥{{ number_format($product->price) }}</p>
 
-        <div class="mt-6 flex space-x-4">
+        <div class="mt-6 flex space-x-4 items-center">
             {{-- 編集ボタン --}}
             <a href="{{ route('products.edit', $product->id) }}" class="btn-blue">編集</a>
             
-            {{-- 指摘1: onsubmit で確認ダイアログを追加 --}}
-            <form action="{{ route('products.destroy', $product->id) }}" method="POST" onsubmit="return confirm('本当にこの商品を削除しますか？');">
+            {{-- 外部JSで確認ダイアログを出すため、class="js-delete-form" を付与し onsubmit を削除 --}}
+            <form action="{{ route('products.destroy', $product->id) }}" method="POST" class="js-delete-form">
                 @csrf 
                 @method('DELETE')
                 <button type="submit" class="bg-red-600 text-white px-6 py-2 rounded">削除する</button>

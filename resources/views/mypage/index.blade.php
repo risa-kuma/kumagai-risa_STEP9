@@ -34,7 +34,8 @@
                     <th class="p-3">料金(¥)</th>
                     <th class="p-3"></th>
                 </tr>
-                @forelse($myProducts as $product)
+                {{-- 変数名をスネークケースに修正 --}}
+                @forelse($my_products as $product)
                 <tr class="border-b">
                     <td class="p-3">{{ $product->id }}</td>
                     <td class="p-3 font-bold">{{ $product->product_name }}</td>
@@ -62,7 +63,8 @@
                     <th class="p-3">料金(¥)</th>
                     <th class="p-3">個数</th>
                 </tr>
-                @forelse($mySales as $sale)
+                {{-- 変数名をスネークケースに修正 --}}
+                @forelse($my_sales as $sale)
                 <tr class="border-b">
                     <td class="p-3 font-bold">{{ $sale->product->product_name ?? '商品不明' }}</td>
                     <td class="p-3">{{ $sale->product->description ?? '-' }}</td>

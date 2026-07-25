@@ -17,6 +17,13 @@
                     @error('product_name') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                 </div>
 
+                {{-- 会社名入力欄（自由入力） --}}
+                <div class="mb-4">
+                    <label for="company_name" class="block text-sm font-medium text-gray-700">会社名</label>
+                    <input type="text" name="company_name" id="company_name" value="{{ old('company_name') }}" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" placeholder="会社名を入力してください">
+                    @error('company_name') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                </div>
+
                 <div>
                     <label for="price" class="block text-sm font-medium text-gray-700">価格</label>
                     <input type="number" name="price" id="price" value="{{ old('price') }}" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" required>

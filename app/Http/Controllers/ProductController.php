@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Models\Company; // 【追加】Companyモデルのインポート
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -14,21 +15,11 @@ class ProductController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Product::excludeUser(Auth::id());
-
-        if ($request->filled('name')) {
-            $query->where('product_name', 'like', '%' . $request->name . '%');
-        }
-
-        if ($request->filled('min_price')) {
-            $query->where('price', '>=', $request->min_price);
-        }
-
-        if ($request->filled('max_price')) {
-            $query->where('price', '<=', $request->max_price);
-        }
-
-        $products = $query->orderBy('id', 'asc')->get();
+        // ログインユーザー以外を除外しつつ、スコープで検索条件（名前・価格の最小・最大）をまとめて適用
+        $products = Product::excludeUser(Auth::id())
+            ->filtered($request->name, $request->min_price, $request->max_price)
+            ->orderBy('id', 'asc')
+            ->get();
 
         return view('products.index', compact('products'));
     }
@@ -38,7 +29,8 @@ class ProductController extends Controller
      */
     public function create()
     {
-        return view('products.create');
+        $companies = Company::all();
+        return view('products.create', compact('companies'));
     }
 
     /**
@@ -48,10 +40,12 @@ class ProductController extends Controller
     {
         $validated = $request->validate([
             'product_name' => 'required|string|max:255',
+            'company_name' => 'nullable|string|max:255',
             'price'        => 'required|integer|min:0',
             'stock'        => 'required|integer|min:0',
             'description'  => 'nullable|string',
             'img_path'     => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'company_id'   => 'nullable|exists:companies,id',
         ]);
 
         if ($request->hasFile('img_path')) {
@@ -60,7 +54,7 @@ class ProductController extends Controller
         
         $user = Auth::user();
         $validated['user_id'] = $user->id;
-        $validated['company_id'] = $user->company_id;
+        $validated['company_id'] = $request->company_id ?? $user->company_id;
 
         Product::create($validated);
         
@@ -87,7 +81,8 @@ class ProductController extends Controller
     public function edit($id)
     {
         $product = Product::findOrFail($id);
-        return view('products.edit', compact('product'));
+        $companies = Company::all(); // 【修正】編集画面でも会社情報を渡す
+        return view('products.edit', compact('product', 'companies'));
     }
 
     /**
@@ -97,10 +92,12 @@ class ProductController extends Controller
     {
         $validated = $request->validate([
             'product_name' => 'required|string|max:255',
+            'company_name' => 'nullable|string|max:255',
             'price'        => 'required|integer|min:0',
             'stock'        => 'required|integer|min:0',
             'description'  => 'nullable|string',
             'img_path'     => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'company_id'   => 'nullable|exists:companies,id', // 必要に応じて追加
         ]);
 
         $product = Product::findOrFail($id);
@@ -114,8 +111,8 @@ class ProductController extends Controller
 
         $product->update($validated);
 
-        // 【修正点】要件に基づき、遷移先を「マイページ」から「出品商品詳細画面」に変更
-        return redirect()->route('products.show', $product->id)->with('success', '商品を更新しました');
+        // 【修正】更新後は出品商品詳細画面（マイページ側）へ遷移させる
+        return redirect()->route('mypage.show', $product->id)->with('success', '商品を更新しました');
     }
 
     /**

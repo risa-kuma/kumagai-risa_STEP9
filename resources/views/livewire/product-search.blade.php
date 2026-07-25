@@ -1,14 +1,24 @@
 <div class="max-w-4xl mx-auto p-6">
     {{-- 検索フォーム --}}
-    <div class="mb-6 flex flex-wrap gap-4 bg-white p-4 rounded-lg shadow-sm border border-gray-100">
+    <div class="mb-6 flex flex-wrap items-center gap-4 bg-white p-4 rounded-lg shadow-sm border border-gray-100">
+        {{-- 商品名検索 --}}
         <input type="text" wire:model.live.debounce.300ms="name" placeholder="商品名で検索" 
                class="border-gray-300 rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500 w-full md:w-auto flex-1">
         
+        {{-- 最低価格 --}}
         <input type="number" wire:model.live.debounce.300ms="min_price" placeholder="最低価格" 
                class="border-gray-300 rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500 w-full md:w-32">
         
+        <span class="text-gray-500 hidden md:inline">〜</span>
+
+        {{-- 最高価格 --}}
         <input type="number" wire:model.live.debounce.300ms="max_price" placeholder="最高価格" 
                class="border-gray-300 rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500 w-full md:w-32">
+        
+        {{-- 検索ボタンを追加 --}}
+        <button type="button" wire:click="search" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-5 py-2 rounded-md shadow transition duration-150 w-full md:w-auto">
+            検索
+        </button>
     </div>
 
     {{-- 商品リストテーブル --}}
@@ -22,7 +32,6 @@
                     <th class="px-6 py-3 text-sm font-bold text-gray-700">詳細</th>
                 </tr>
             </thead>
-            {{-- ここから tbody を修正 --}}
             <tbody class="divide-y divide-gray-100">
                 @forelse($products as $product)
                     <tr class="hover:bg-gray-50 transition">
@@ -43,6 +52,6 @@
                     </tr>
                 @endforelse
             </tbody>
-            {{-- tbody 修正終了 --}}
         </table>
     </div>
+</div>

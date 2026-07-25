@@ -11,8 +11,8 @@ class Inquiry extends Model
 
     // 指摘3対応：テーブルのカラムに合わせて修正
     protected $fillable = [
-        'user_id', 
-        'title', 
-        'body'
+        'name',
+        'email',
+        'message',
     ];
 }

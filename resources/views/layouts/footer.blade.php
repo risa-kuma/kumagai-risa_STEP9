@@ -1,8 +1,8 @@
 <footer class="w-full bg-white py-10 mt-12 border-t border-gray-100">
     <div class="max-w-7xl mx-auto flex flex-col items-center gap-4">
 
-        {{-- お問い合わせボタン：インラインスタイルを削除しTailwindクラスで定義 --}}
-        <a href="{{ route('contact') }}"
+        {{-- お問い合わせボタン：inquiry.index に修正 --}}
+        <a href="{{ route('inquiry.index') }}"
            class="bg-indigo-600 text-white px-5 py-2 rounded text-sm font-medium shadow-sm transition hover:opacity-90">
             お問い合わせ
         </a>

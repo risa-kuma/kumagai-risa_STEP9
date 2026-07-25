@@ -15,24 +15,16 @@ use Illuminate\View\View;
 
 class RegisteredUserController extends Controller
 {
-    /**
-     * Display the registration view.
-     */
     public function create(): View
     {
         return view('auth.register');
     }
 
-    /**
-     * Handle an incoming registration request.
-     *
-     * @throws ValidationException
-     */
     public function store(Request $request): RedirectResponse
     {
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'name_kanji' => ['required', 'string', 'max:255'], // 追加
+            'name_kanji' => ['required', 'string', 'max:255'],
             'name_kana' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
@@ -40,16 +32,18 @@ class RegisteredUserController extends Controller
 
         $user = User::create([
             'name' => $request->name,
-            'name_kanji' => $request->name_kanji, // ここを追加！
+            'name_kanji' => $request->name_kanji,
             'name_kana' => $request->name_kana,
             'email' => $request->email,
-            'password' => Hash::make($request->password),
+            'password' => Hash::make($request->password), // モデルで 'hashed' でも、ここはそのまま記述でOKです
+            'company_id' => $request->company_id, // ここで保存！
         ]);
 
         event(new Registered($user));
 
         Auth::login($user);
 
-        return redirect(route('dashboard', absolute: false));
+        // products.index にリダイレクト
+        return redirect(route('products.index', absolute: false));
     }
 }

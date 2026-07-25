@@ -20,6 +20,7 @@ class Product extends Model
         'user_id',
         'company_id',
         'product_name', // name から変更
+        'company_name',
         'price',
         'stock',
         'description',

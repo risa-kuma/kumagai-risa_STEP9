@@ -16,7 +16,7 @@ return new class extends Migration
             $table->unsignedBigInteger('user_id');
             $table->unsignedBigInteger('product_id');
             $table->integer('quantity');
-            $table->integer('price');
+            // 仕様書にない price カラムを削除しました
             $table->timestamps();
 
             // 外部キー制約

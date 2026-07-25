@@ -13,7 +13,7 @@ return new class extends Migration
     {
     Schema::create('companies', function (Blueprint $table) {
         $table->id();
-        $table->string('name'); // 会社名
+        $table->string('company_name'); // 会社名
         $table->timestamps();
     });
     }

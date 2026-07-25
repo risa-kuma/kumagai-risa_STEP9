@@ -5,20 +5,24 @@ namespace Database\Factories;
 use App\Models\Company;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
-/**
- * @extends Factory<Company>
- */
 class CompanyFactory extends Factory
 {
-    /**
-     * Define the model's default state.
-     *
-     * @return array<string, mixed>
-     */
+    protected $model = Company::class;
+
     public function definition(): array
     {
         return [
-            'name' => fake()->company(),
+            'company_name' => fake('ja_JP')->company(),
         ];
+    }
+
+    /**
+     * 名前を指定して会社を作成するための状態定義
+     */
+    public function withName(string $name): self
+    {
+        return $this->state(fn (array $attributes) => [
+            'name' => $name,
+        ]);
     }
 }

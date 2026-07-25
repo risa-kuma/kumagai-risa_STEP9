@@ -16,11 +16,12 @@
 
     <a href="{{ route('products.edit', $product->id) }}">編集する</a>
 
-    <form action="{{ route('products.destroy', $product->id) }}" method="POST" style="display:inline;">
-        @csrf
-        @method('DELETE')
-        <button type="submit">削除する</button>
-    </form>
+    {{-- product_detail.blade.php --}}
+<form action="{{ route('products.destroy', $product->id) }}" method="POST" class="js-delete-form" style="display:inline;">
+    @csrf
+    @method('DELETE')
+    <button type="submit">削除する</button>
+</form>
 
     <br><br>
     <a href="{{ route('products.index') }}">一覧に戻る</a>

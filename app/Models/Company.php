@@ -9,12 +9,20 @@ class Company extends Model
 {
     use HasFactory;
 
-    // 会社名を持つカラム名を指定してください（例: company_name）
-    protected $fillable = ['company_name'];
+    // カラム名を 'name' に統一します
+    protected $fillable = ['name'];
 
-    // もし会社が複数の商品を持っているなら、ここも追加しておくと便利です
     public function products()
     {
         return $this->hasMany(Product::class);
+    }
+
+    /**
+     * 会社名を更新するメソッド
+     */
+    public function updateName(string $newName): bool
+    {
+        $this->name = $newName;
+        return $this->save();
     }
 }

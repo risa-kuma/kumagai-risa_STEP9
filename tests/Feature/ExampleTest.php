@@ -1,7 +1,10 @@
 <?php
 
-it('returns a successful response', function () {
+it('redirects guests to the login page', function () {
+    // トップページにアクセス
     $response = $this->get('/');
 
-    $response->assertStatus(200);
+    // ログインページ(302)へリダイレクトされることを確認
+    $response->assertStatus(302);
+    $response->assertRedirect(route('login'));
 });

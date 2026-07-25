@@ -17,7 +17,16 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 2. その他、全ページ共通で行いたい処理があればここに記述
+    // 2. 削除確認ダイアログ（クラス名 .js-delete-form を持つフォームをすべて対象にする）
+    document.querySelectorAll('.js-delete-form').forEach((form) => {
+        form.addEventListener('submit', (e) => {
+            if (!confirm('本当にこの商品を削除しますか？')) {
+                e.preventDefault();
+            }
+        });
+    });
+
+    // 3. その他、全ページ共通で行いたい処理があればここに記述
     console.log('アプリケーションが初期化されました');
 });
 

@@ -12,6 +12,13 @@
                 <label class="block text-sm font-medium text-gray-700">商品名</label>
                 <input type="text" name="product_name" value="{{ old('product_name', $product->product_name) }}" class="mt-1 block w-full rounded border-gray-300 shadow-sm border p-2" required>
             </div>
+            
+            {{-- 【追加】会社名入力欄 --}}
+            <div class="mb-4">
+                <label for="company_name" class="block text-sm font-medium text-gray-700">会社名</label>
+                <input type="text" name="company_name" id="company_name" value="{{ old('company_name', $product->company_name) }}" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm" placeholder="会社名を入力してください">
+                @error('company_name') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+            </div>
 
             {{-- 価格 --}}
             <div>

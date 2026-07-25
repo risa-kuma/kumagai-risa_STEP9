@@ -15,16 +15,16 @@ class MypageController extends Controller
     {
         $user = Auth::user();
         
-        // 自分の出品商品を取得（既存の通り）
-        $myProducts = Product::ofUser($user->id)->orderBy('id', 'asc')->get();
+        // 変数名をスネークケースに統一
+        $my_products = Product::ofUser($user->id)->get();
         
-        // 指摘3対応：購入した商品を「購入日（created_at）の昇順」で取得
-        $mySales = Sale::with('product')
+        $my_sales = Sale::with('product')
             ->where('user_id', $user->id)
             ->orderBy('created_at', 'asc')
             ->get();
         
-        return view('mypage.index', compact('user', 'myProducts', 'mySales'));
+        // compactで渡す変数名もスネークケースに合わせる
+        return view('mypage.index', compact('user', 'my_products', 'my_sales'));
     }
 
     /**
