@@ -52,8 +52,8 @@
                                     </td>
 
                                     <td class="border px-4 py-2 text-center">{{ $sale->quantity }}</td>
-                                    <td class="border px-4 py-2 text-right">¥{{ number_format($sale->price) }}</td>
-                                    <td class="border px-4 py-2 text-right">¥{{ number_format($sale->price * $sale->quantity) }}</td>       
+                                    <td class="border px-4 py-2 text-right">¥{{ number_format($productPrice) }}</td>
+                                    <td class="border px-4 py-2 text-right">¥{{ number_format($productPrice * $sale->quantity) }}</td>       
                                     <td class="border px-4 py-2 text-center">{{ $sale->created_at->format('Y/m/d H:i') }}</td>
                                 </tr>
                             @endforeach

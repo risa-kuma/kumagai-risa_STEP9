@@ -35,32 +35,16 @@ class PurchaseController extends Controller
 
         try {
             DB::transaction(function () use ($cart) {
-                foreach ($cart as $id => $item) { // ここでキー $id を取得
-                    // IDを元に商品を取得
-                    $product = Product::where('id', $id)->lockForUpdate()->firstOrFail();
-                    
-                    // 在庫チェック
-                    if ($product->stock < $item['quantity']) {
-                        throw new \Exception("{$product->name} の在庫が不足しています。");
-                    }
-
-                    // 1. 在庫を減らす
-                    $product->decrement('stock', $item['quantity']);
-
-                    // 2. 購入履歴を保存
-                    Sale::create([
-                        'user_id'    => Auth::id(),
-                        'product_id' => $product->id,
-                        'quantity'   => $item['quantity'],
-                        'price'      => $item['price'], // セッションの価格を使用
-                    ]);
+                foreach ($cart as $id => $item) {
+                    // DB操作はすべて Product モデル側の processPurchase メソッドに委譲
+                    Product::processPurchase($id, Auth::id(), $item['quantity']);
                 }
             });
 
             // 成功したらカートを空にする
             session()->forget('cart');
 
-            return redirect()->route('purchase.completed')->with('success', 'ご購入ありがとうございました！');
+            return redirect()->route('products.index')->with('success', 'ご購入ありがとうございました！');
 
         } catch (\Exception $e) {
             // エラーが発生した場合はエラーメッセージと共に戻す

@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\InquiryMail;
 use App\Models\Inquiry;
-use App\Mail\InquiryMail; // 【追加】インポート
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Mail; // 【追加】インポート
+use Illuminate\Support\Facades\Mail;
 
 class InquiryController extends Controller
 {
@@ -29,24 +29,29 @@ class InquiryController extends Controller
         ]);
 
         try {
-            // DBに保存
             Inquiry::create([
                 'name'    => $validated['name'],
                 'email'   => $validated['email'],
                 'message' => $validated['message'],
             ]);
 
-            // 2. メール送信処理を追加
-            \Illuminate\Support\Facades\Mail::to('admin@example.com')->send(new \App\Mail\InquiryMail(
-                $validated['name'],
-                $validated['email'],
-                $validated['message']
-            ));
-            // セッションに成功メッセージを持たせてリダイレクト
-            return redirect()->to('/inquiry?sent=1')->with('success', 'お問い合わせを送信しました！');
-            
+            Mail::to(config('mail.from.address'))
+                ->send(new InquiryMail(
+                    $validated['name'],
+                    $validated['email'],
+                    $validated['message']
+                ));
+
+            // ▼ 【修正】送信後の遷移先を仕様通りの商品一覧画面（products.index）に変更 ▼
+            return redirect()
+                ->route('products.index')
+                ->with('success', 'お問い合わせを送信しました！');
+
         } catch (\Exception $e) {
-            return redirect()->back()->with('error', '送信に失敗しました：' . $e->getMessage());
+            return redirect()
+                ->back()
+                ->withInput()
+                ->with('error', '送信に失敗しました：' . $e->getMessage());
         }
     }
 }

@@ -16,8 +16,8 @@ class Sale extends Model
     protected $fillable = [
         'user_id',
         'product_id',
-        'quantity',
-        'price',
+        'quantity', //
+        //'price',
     ];
 
     /**

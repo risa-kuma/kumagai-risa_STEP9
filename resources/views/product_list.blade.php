@@ -12,7 +12,15 @@
     <ul>
         @foreach ($products as $product)
             <li>
-                {{ $product->name }} - {{ $product->price }}円
+                @if($product->img_path)
+                    <img src="{{ asset('storage/' . $product->img_path) }}" alt="{{ $product->product_name }}" width="50">
+                @endif
+                
+                <strong>{{ $product->product_name }}</strong> 
+                @if($product->company)
+                    （{{ $product->company->company_name }}）
+                @endif
+                - {{ $product->price }}円（在庫: {{ $product->stock }}）
                 |
                 <a href="{{ route('products.show', $product->id) }}">詳細</a>
                 |

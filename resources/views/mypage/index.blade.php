@@ -68,7 +68,7 @@
                 <tr class="border-b">
                     <td class="p-3 font-bold">{{ $sale->product->product_name ?? '商品不明' }}</td>
                     <td class="p-3">{{ $sale->product->description ?? '-' }}</td>
-                    <td class="p-3">{{ number_format($sale->price) }}</td>
+                    <td class="p-3">{{ number_format($sale->product->price) }}</td>
                     <td class="p-3">{{ $sale->quantity }}</td>  
                 </tr>
                 @empty

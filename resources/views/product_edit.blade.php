@@ -19,20 +19,40 @@
                     @csrf
                     @method('patch')
 
+                    {{-- ユーザ名 --}}
                     <div>
-                        <label class="block font-medium text-sm text-gray-700">名前</label>
+                        <label class="block font-medium text-sm text-gray-700">ユーザー名</label>
                         <input type="text" name="name" value="{{ old('name', $user->name) }}"
+                               class="mt-1 block w-full border-gray-300 rounded-md shadow-sm" required>
+                    </div>
+
+                    {{-- 漢字名 --}}
+                    <div>
+                        <label class="block font-medium text-sm text-gray-700">漢字名</label>
+                        <input type="text" name="name_kanji" value="{{ old('name_kanji', $user->name_kanji) }}"
+                               class="mt-1 block w-full border-gray-300 rounded-md shadow-sm" required>
+                    </div>
+
+                    {{-- カナ名 --}}
+                    <div>
+                        <label class="block font-medium text-sm text-gray-700">カナ名</label>
+                        <input type="text" name="name_kana" value="{{ old('name_kana', $user->name_kana) }}"
                                class="mt-1 block w-full border-gray-300 rounded-md shadow-sm">
                     </div>
 
+                    {{-- メールアドレス --}}
                     <div>
                         <label class="block font-medium text-sm text-gray-700">メールアドレス</label>
                         <input type="email" name="email" value="{{ old('email', $user->email) }}"
-                               class="mt-1 block w-full border-gray-300 rounded-md shadow-sm">
+                               class="mt-1 block w-full border-gray-300 rounded-md shadow-sm" required>
                     </div>
 
                     <div class="flex items-center gap-4">
                         <x-primary-button>保存</x-primary-button>
+
+                        @if (session('status') === 'profile-updated')
+                            <p class="text-sm text-gray-600">保存しました。</p>
+                        @endif
                     </div>
                 </form>
             </div>

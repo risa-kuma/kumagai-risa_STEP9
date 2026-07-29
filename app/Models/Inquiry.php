@@ -9,7 +9,6 @@ class Inquiry extends Model
 {
     use HasFactory;
 
-    // 指摘3対応：テーブルのカラムに合わせて修正
     protected $fillable = [
         'name',
         'email',

@@ -17,14 +17,30 @@
         @csrf
         @method('patch')
 
+        {{-- ユーザ名 (name) --}}
         <div>
-            <x-input-label for="name" :value="__('Name')" />
+            <x-input-label for="name" :value="__('ユーザ名')" />
             <x-text-input id="name" name="name" type="text" class="mt-1 block w-full" :value="old('name', $user->name)" required autofocus autocomplete="name" />
             <x-input-error class="mt-2" :messages="$errors->get('name')" />
         </div>
 
+        {{-- 名前（漢字） --}}
         <div>
-            <x-input-label for="email" :value="__('Email')" />
+            <x-input-label for="name_kanji" :value="__('名前（漢字）')" />
+            <x-text-input id="name_kanji" name="name_kanji" type="text" class="mt-1 block w-full" :value="old('name_kanji', $user->name_kanji)" required autocomplete="name_kanji" />
+            <x-input-error class="mt-2" :messages="$errors->get('name_kanji')" />
+        </div>
+
+        {{-- 名前（カナ） --}}
+        <div>
+            <x-input-label for="name_kana" :value="__('名前（カナ）')" />
+            <x-text-input id="name_kana" name="name_kana" type="text" class="mt-1 block w-full" :value="old('name_kana', $user->name_kana)" required autocomplete="name_kana" />
+            <x-input-error class="mt-2" :messages="$errors->get('name_kana')" />
+        </div>
+
+        {{-- Eメール (email) --}}
+        <div>
+            <x-input-label for="email" :value="__('Eメール')" />
             <x-text-input id="email" name="email" type="email" class="mt-1 block w-full" :value="old('email', $user->email)" required autocomplete="username" />
             <x-input-error class="mt-2" :messages="$errors->get('email')" />
 
@@ -48,7 +64,7 @@
         </div>
 
         <div class="flex items-center gap-4">
-            <x-primary-button>{{ __('Save') }}</x-primary-button>
+            <x-primary-button>{{ __('保存') }}</x-primary-button>
 
             @if (session('status') === 'profile-updated')
                 <p

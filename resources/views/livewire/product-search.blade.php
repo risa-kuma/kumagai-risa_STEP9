@@ -26,18 +26,39 @@
         <table class="w-full text-left">
             <thead class="bg-gray-50 border-b border-gray-100">
                 <tr>
-                    <th class="px-6 py-3 text-sm font-bold text-gray-700">ID</th>
+                    <th class="px-6 py-3 text-sm font-bold text-gray-700">商品番号</th>
                     <th class="px-6 py-3 text-sm font-bold text-gray-700">商品名</th>
-                    <th class="px-6 py-3 text-sm font-bold text-gray-700">価格</th>
+                    <th class="px-6 py-3 text-sm font-bold text-gray-700">商品説明</th>
+                    <th class="px-6 py-3 text-sm font-bold text-gray-700">画像</th>
+                    <th class="px-6 py-3 text-sm font-bold text-gray-700">料金(¥)</th>
                     <th class="px-6 py-3 text-sm font-bold text-gray-700">詳細</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-gray-100">
                 @forelse($products as $product)
                     <tr class="hover:bg-gray-50 transition">
+                        {{-- 商品番号 (id) --}}
                         <td class="px-6 py-4 text-sm text-gray-600">{{ $product->id }}</td>
+                        
+                        {{-- 商品名 --}}
                         <td class="px-6 py-4 text-sm font-bold text-gray-900">{{ $product->product_name }}</td>
+                        
+                        {{-- 商品説明 --}}
+                        <td class="px-6 py-4 text-sm text-gray-600">{{ $product->description }}</td>
+                        
+                        {{-- 画像 --}}
+                        <td class="px-6 py-4 text-sm text-gray-600">
+                            @if(!empty($product->img_path))
+                                <img src="{{ asset('storage/' . $product->img_path) }}" alt="{{ $product->product_name }}" class="w-16 h-16 object-cover rounded">
+                            @else
+                                <span class="text-gray-400">画像なし</span>
+                            @endif
+                        </td>
+                        
+                        {{-- 料金(¥) --}}
                         <td class="px-6 py-4 text-sm text-gray-600">¥{{ number_format($product->price) }}</td>
+                        
+                        {{-- 詳細ボタン --}}
                         <td class="px-6 py-4 text-sm">
                             <a href="{{ route('products.show', $product->id) }}" class="btn-emerald text-sm py-1 px-3">
                                 詳細
@@ -46,7 +67,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="4" class="px-6 py-8 text-center text-gray-500">
+                        <td colspan="6" class="px-6 py-8 text-center text-gray-500">
                             該当する商品が見つかりませんでした
                         </td>
                     </tr>
