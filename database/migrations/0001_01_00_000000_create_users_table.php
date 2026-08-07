@@ -14,9 +14,12 @@ return new class extends Migration
         Schema::create('users', function (Blueprint $table) {
             $table->id();
             $table->string('name');
+            $table->string('name_kanji'); // 追加
+            $table->string('name_kana')->nullable(); // ★設計書に合わせて ->nullable() を指定（NULL許可）
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
+            $table->foreignId('company_id'); // 必要に応じて追加・調整
             $table->rememberToken();
             $table->timestamps();
         });

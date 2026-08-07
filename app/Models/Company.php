@@ -9,8 +9,8 @@ class Company extends Model
 {
     use HasFactory;
 
-    // カラム名を 'name' に統一します
-    protected $fillable = ['name'];
+    // カラム名を 'company_name' に統一します
+    protected $fillable = ['company_name'];
 
     public function products()
     {
@@ -22,7 +22,7 @@ class Company extends Model
      */
     public function updateName(string $newName): bool
     {
-        $this->name = $newName;
+        $this->company_name = $newName;
         return $this->save();
     }
 }

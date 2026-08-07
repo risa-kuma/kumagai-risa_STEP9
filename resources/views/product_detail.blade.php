@@ -25,6 +25,18 @@
 
     <br>
 
+    {{-- カート画面を経由せず、直接購入画面へ遷移するボタン（在庫がある場合のみ） --}}
+    @if($product->stock > 0)
+        <form action="{{ route('purchase.index') }}" method="GET" style="display:inline;">
+            <input type="hidden" name="product_id" value="{{ $product->id }}">
+            <button type="submit">購入する</button>
+        </form>
+    @else
+        <p style="color: red; font-weight: bold;">売り切れです</p>
+    @endif
+
+    <br><br>
+
     <a href="{{ route('products.edit', $product->id) }}">編集する</a>
 
     <form action="{{ route('products.destroy', $product->id) }}" method="POST" class="js-delete-form" style="display:inline;" onsubmit="return confirm('本当に削除しますか？');">

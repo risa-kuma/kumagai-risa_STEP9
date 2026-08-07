@@ -3,10 +3,12 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <script src="https://cdn.tailwindcss.com"></script>
     <title>Cytech EC</title>
     
-    {{-- Livewire用スタイル（ヘッド内に追加） --}}
+    {{-- Viteの読み込みはhead内に入れます --}}
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    
+    {{-- Livewire用スタイル --}}
     @livewireStyles
 </head>
 <body class="bg-gray-100 min-h-screen flex flex-col">
@@ -26,10 +28,7 @@
 
     @include('layouts.footer')
 
-    {{-- Livewire用スクリプト（ボディ閉じタグの直前に追加） --}}
+    {{-- Livewire用スクリプト --}}
     @livewireScripts
- 
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-    
 </body>
 </html>

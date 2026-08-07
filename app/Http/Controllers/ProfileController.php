@@ -39,7 +39,7 @@ class ProfileController extends Controller
     $user->save();
 
     // テストが期待しているリダイレクト先（/profile）に合わせて設定
-    return redirect('/profile')->with('status', 'profile-updated');
+    return redirect()->route('mypage.index')->with('status', 'profile-updated');
     }
 
     public function destroy(Request $request): RedirectResponse

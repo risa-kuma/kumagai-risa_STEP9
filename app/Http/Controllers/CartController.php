@@ -39,7 +39,8 @@ class CartController extends Controller
                 'stock'        => $product->stock,
                 // リレーションから会社名を取得
                 'company_name' => $product->company->company_name ?? 'TNG', 
-            ];
+                'description'  => $product->description, // これを追加
+                ];
         }
 
         session()->put('cart', $cart);
@@ -51,22 +52,27 @@ class CartController extends Controller
      */
     public function update(Request $request)
     {
+        // バリデーション追加
+        $request->validate([
+            'quantities.*' => 'required|integer|min:1',
+        ]);
+
         $quantities = $request->input('quantities', []);
         $cart = session()->get('cart', []);
 
         foreach ($quantities as $id => $quantity) {
             if (isset($cart[$id])) {
-                $stock = $cart[$id]['stock'] ?? 99;
+                $stock = $cart[$id]['stock'];
                 
-                $newQuantity = max(1, (int)$quantity);
-                $cart[$id]['quantity'] = min($newQuantity, $stock);
+                // サーバー側で在庫を超えないように強制制限
+                $cart[$id]['quantity'] = min((int)$quantity, $stock);
             }
         }
 
         session()->put('cart', $cart);
         // モーダル形式にするため、このままカート画面に戻すか、
         // 遷移させたい場合は route を適宜指定してください。
-        return redirect()->route('cart.index');
+        return redirect()->route('cart.index')->with('success', '数量を更新しました');
     }
 
     /**

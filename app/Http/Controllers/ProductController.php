@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
-use App\Models\Company; // 【追加】Companyモデルのインポート
+use App\Models\Company;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -15,7 +15,6 @@ class ProductController extends Controller
      */
     public function index(Request $request)
     {
-        // ログインユーザー以外を除外しつつ、スコープで検索条件（名前・価格の最小・最大）をまとめて適用
         $products = Product::excludeUser(Auth::id())
             ->filtered($request->name, $request->min_price, $request->max_price)
             ->orderBy('id', 'asc')
@@ -40,37 +39,40 @@ class ProductController extends Controller
     {
         $validated = $request->validate([
             'product_name' => 'required|string|max:255',
-            'company_name' => 'nullable|string|max:255',
+            'company_name' => 'nullable|string|max:255', // 自由入力用
             'price'        => 'required|integer|min:0',
             'stock'        => 'required|integer|min:0',
             'description'  => 'nullable|string',
             'img_path'     => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-            'company_id'   => 'nullable|exists:companies,id',
         ]);
+
+        // 自由入力された会社名があれば処理
+        if (!empty($validated['company_name'])) {
+            $company = Company::firstOrCreate(['company_name' => $validated['company_name']]);
+            $validated['company_id'] = $company->id;
+        }
 
         if ($request->hasFile('img_path')) {
             $validated['img_path'] = $request->file('img_path')->store('products', 'public');
         }
         
-        $user = Auth::user();
-        $validated['user_id'] = $user->id;
-        $validated['company_id'] = $request->company_id ?? $user->company_id;
+        $validated['user_id'] = Auth::id();
 
         Product::create($validated);
         
         return redirect()->route('mypage.index')->with('success', '商品を登録しました');
     }
 
-   /**
+    /**
      * 商品詳細表示
      */
     public function show($id)
     {
         $product = Product::with('company')->findOrFail($id);
         
-        $isLike = false;
+        $is_Like = false;
         if (Auth::check()) {
-            $isLike = $product->likes()->where('user_id', Auth::id())->exists();
+            $is_Like = $product->likes()->where('user_id', Auth::id())->exists();
         }
         return view('products.show', compact('product', 'isLike'));
     }
@@ -81,7 +83,7 @@ class ProductController extends Controller
     public function edit($id)
     {
         $product = Product::findOrFail($id);
-        $companies = Company::all(); // 【修正】編集画面でも会社情報を渡す
+        $companies = Company::all();
         return view('products.edit', compact('product', 'companies'));
     }
 
@@ -92,15 +94,20 @@ class ProductController extends Controller
     {
         $validated = $request->validate([
             'product_name' => 'required|string|max:255',
-            'company_name' => 'nullable|string|max:255',
+            'company_name' => 'nullable|string|max:255', // 自由入力用
             'price'        => 'required|integer|min:0',
             'stock'        => 'required|integer|min:0',
             'description'  => 'nullable|string',
             'img_path'     => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-            'company_id'   => 'nullable|exists:companies,id', // 必要に応じて追加
         ]);
 
         $product = Product::findOrFail($id);
+
+        // 自由入力された会社名があれば処理
+        if (!empty($validated['company_name'])) {
+            $company = Company::firstOrCreate(['company_name' => $validated['company_name']]);
+            $validated['company_id'] = $company->id;
+        }
 
         if ($request->hasFile('img_path')) {
             if ($product->img_path) {
@@ -111,7 +118,6 @@ class ProductController extends Controller
 
         $product->update($validated);
 
-        // 【修正】更新後は出品商品詳細画面（マイページ側）へ遷移させる
         return redirect()->route('mypage.show', $product->id)->with('success', '商品を更新しました');
     }
 

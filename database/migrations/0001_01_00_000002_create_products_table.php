@@ -10,18 +10,14 @@ return new class extends Migration
     {
         Schema::create('products', function (Blueprint $table) {
             $table->id();
-            // name -> product_name に変更
-            $table->string('product_name'); 
+            $table->unsignedBigInteger('user_id'); // 設計書順
+            $table->unsignedBigInteger('company_id'); // 設計書順（NOT NULL）
+            $table->string('product_name');
             $table->integer('price');
-            $table->integer('stock')->default(0);
-            $table->text('description')->nullable();
-            // image -> img_path に変更
-            $table->string('img_path')->nullable(); 
+            $table->integer('stock'); // または ->default(0)
+            $table->text('description'); // セミコロンを追加し、nullableはつけない
+            $table->string('img_path');  // セミコロンを追加し、nullableはつけない
             $table->timestamps();
-            
-            // user_id と company_id が必要であればここで追加してください
-            $table->unsignedBigInteger('user_id');
-            $table->unsignedBigInteger('company_id');
         });
     }
 

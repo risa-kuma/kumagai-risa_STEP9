@@ -12,13 +12,6 @@
                 <label class="block text-sm font-medium text-gray-700">商品名</label>
                 <input type="text" name="product_name" value="{{ old('product_name', $product->product_name) }}" class="mt-1 block w-full rounded border-gray-300 shadow-sm border p-2" required>
             </div>
-            
-            {{-- 【追加】会社名入力欄 --}}
-            <div class="mb-4">
-                <label for="company_name" class="block text-sm font-medium text-gray-700">会社名</label>
-                <input type="text" name="company_name" id="company_name" value="{{ old('company_name', $product->company_name) }}" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm" placeholder="会社名を入力してください">
-                @error('company_name') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
-            </div>
 
             {{-- 価格 --}}
             <div>
@@ -26,7 +19,7 @@
                 <input type="number" name="price" value="{{ old('price', $product->price) }}" class="mt-1 block w-full rounded border-gray-300 shadow-sm border p-2" required>
             </div>
 
-            {{-- 在庫数（指摘1対応：追加） --}}
+            {{-- 在庫数 --}}
             <div>
                 <label class="block text-sm font-medium text-gray-700">在庫数</label>
                 <input type="number" name="stock" value="{{ old('stock', $product->stock) }}" class="mt-1 block w-full rounded border-gray-300 shadow-sm border p-2" required min="0">
@@ -51,8 +44,7 @@
 
             <div class="flex items-center space-x-4 pt-4 border-t">
                 <button type="submit" class="btn-blue">更新する</button>
-                {{-- 「戻る」先は要件に合わせて適宜調整してください（詳細画面への遷移が好ましい場合もあります） --}}
-                <a href="{{ route('mypage.index') }}" class="btn-gray">戻る</a>
+                <a href="{{ route('products.show', $product->id) }}" class="btn-gray">戻る</a>
             </div>
         </form>
     </div>

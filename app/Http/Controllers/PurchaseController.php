@@ -11,15 +11,19 @@ use Illuminate\Support\Facades\Auth;
 class PurchaseController extends Controller
 {
     /**
-     * 購入確認画面を表示
+     * 購入画面を表示
      */
-    public function index()
+    public function index(Request $request)
     {
-        $cart = session()->get('cart', []);
-        if (empty($cart)) {
-            return redirect()->route('products.index')->with('error', 'カートが空です');
+        $productId = $request->input('product_id');
+        
+        if (!$productId) {
+            return redirect()->route('products.index')->with('error', '商品が指定されていません');
         }
-        return view('purchase.index', ['cart' => $cart]);
+
+        $product = Product::with('company')->findOrFail($productId);
+
+        return view('purchase.index', compact('product'));
     }
 
     /**
@@ -27,28 +31,26 @@ class PurchaseController extends Controller
      */
     public function complete(Request $request)
     {
-        $cart = session()->get('cart', []);
-        
-        if (empty($cart)) {
-            return redirect()->route('products.index')->with('error', 'カートが空です');
+        $productId = $request->input('product_id');
+        $quantity = (int) $request->input('quantity', 1);
+
+        if (!$productId) {
+            return redirect()->route('products.index')->with('error', '商品が指定されていません');
         }
 
-        try {
-            DB::transaction(function () use ($cart) {
-                foreach ($cart as $id => $item) {
-                    // DB操作はすべて Product モデル側の processPurchase メソッドに委譲
-                    Product::processPurchase($id, Auth::id(), $item['quantity']);
-                }
-            });
+        $product = Product::findOrFail($productId);
 
-            // 成功したらカートを空にする
-            session()->forget('cart');
+        try {
+            DB::transaction(function () use ($productId, $quantity) {
+                // Product モデル側の処理メソッドに委譲（在庫減算や sales への登録）
+                Product::processPurchase($productId, Auth::id(), $quantity);
+            });
 
             return redirect()->route('products.index')->with('success', 'ご購入ありがとうございました！');
 
         } catch (\Exception $e) {
-            // エラーが発生した場合はエラーメッセージと共に戻す
-            return redirect()->route('purchase.index')->with('error', $e->getMessage());
+            // エラーが発生した場合は元の購入画面にエラーを戻す
+            return redirect()->route('purchase.index', ['product_id' => $productId])->with('error', $e->getMessage());
         }
     }
 
