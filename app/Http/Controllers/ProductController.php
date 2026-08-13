@@ -40,8 +40,8 @@ class ProductController extends Controller
         $validated = $request->validate([
             'product_name' => 'required|string|max:255',
             'company_name' => 'nullable|string|max:255', // 自由入力用
-            'price'        => 'required|integer|min:0',
-            'stock'        => 'required|integer|min:0',
+            'price'        => 'required|integer|min:0|regex:/^[0-9]+$/',
+            'stock'        => 'required|integer|min:0|regex:/^[0-9]+$/',
             'description'  => 'nullable|string',
             'img_path'     => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
@@ -74,7 +74,7 @@ class ProductController extends Controller
         if (Auth::check()) {
             $is_Like = $product->likes()->where('user_id', Auth::id())->exists();
         }
-        return view('products.show', compact('product', 'isLike'));
+        return view('products.show', compact('product', 'is_Like'));
     }
 
     /**
@@ -95,8 +95,8 @@ class ProductController extends Controller
         $validated = $request->validate([
             'product_name' => 'required|string|max:255',
             'company_name' => 'nullable|string|max:255', // 自由入力用
-            'price'        => 'required|integer|min:0',
-            'stock'        => 'required|integer|min:0',
+            'price'        => 'required|integer|min:0|regex:/^[0-9]+$/',
+            'stock'        => 'required|integer|min:0|regex:/^[0-9]+$/',
             'description'  => 'nullable|string',
             'img_path'     => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
