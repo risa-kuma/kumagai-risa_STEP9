@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Product;
 use App\Models\Sale;
 use Illuminate\Http\Request;
+use App\Http\Requests\PurchaseCompleteRequest;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 
@@ -29,16 +30,13 @@ class PurchaseController extends Controller
     /**
      * 購入の最終確定処理
      */
-    public function complete(Request $request)
+    public function complete(PurchaseCompleteRequest $request)
     {
-        $productId = $request->input('product_id');
-        $quantity = (int) $request->input('quantity', 1);
-
-        if (!$productId) {
-            return redirect()->route('products.index')->with('error', '商品が指定されていません');
-        }
-
-        $product = Product::findOrFail($productId);
+        // FormRequestのバリデーションを通った安全なデータを取得
+        $validated = $request->validated();
+        
+        $productId = $validated['product_id'];
+        $quantity = (int) $validated['quantity'];
 
         try {
             DB::transaction(function () use ($productId, $quantity) {

@@ -14,4 +14,11 @@ class Inquiry extends Model
         'email',
         'message',
     ];
+    /**
+     * お問い合わせデータを登録する
+     */
+    public static function createInquiry(array $data): self
+    {
+        return self::create($data);
+    }
 }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Http\Requests\CartUpdateRequest; // 1. リクエストクラスをインポート
 use Illuminate\Http\Request;
 
 class CartController extends Controller
@@ -39,8 +40,8 @@ class CartController extends Controller
                 'stock'        => $product->stock,
                 // リレーションから会社名を取得
                 'company_name' => $product->company->company_name ?? 'TNG', 
-                'description'  => $product->description, // これを追加
-                ];
+                'description'  => $product->description,
+            ];
         }
 
         session()->put('cart', $cart);
@@ -50,12 +51,10 @@ class CartController extends Controller
     /**
      * カートの数量を更新し、購入確認画面へ進む
      */
-    public function update(Request $request)
+    public function update(CartUpdateRequest $request) // 2. 引数を CartUpdateRequest に変更
     {
-        // バリデーション追加
-        $request->validate([
-            'quantities.*' => 'required|integer|min:1',
-        ]);
+        // バリデーション済みのデータを取得
+        $validated = $request->validated();
 
         $quantities = $request->input('quantities', []);
         $cart = session()->get('cart', []);
@@ -70,8 +69,7 @@ class CartController extends Controller
         }
 
         session()->put('cart', $cart);
-        // モーダル形式にするため、このままカート画面に戻すか、
-        // 遷移させたい場合は route を適宜指定してください。
+        
         return redirect()->route('cart.index')->with('success', '数量を更新しました');
     }
 
