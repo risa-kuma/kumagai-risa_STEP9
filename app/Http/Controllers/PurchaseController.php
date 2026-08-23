@@ -22,7 +22,8 @@ class PurchaseController extends Controller
             return redirect()->route('products.index')->with('error', '商品が指定されていません');
         }
 
-        $product = Product::with('company')->findOrFail($productId);
+        // 変数 $product に代入する
+        $product = Product::findProductOrFail($productId);
 
         return view('purchase.index', compact('product'));
     }
@@ -57,10 +58,8 @@ class PurchaseController extends Controller
      */
     public function mypage()
     {
-        $sales = Sale::with('product')
-            ->where('user_id', Auth::id())
-            ->orderBy('created_at', 'asc')
-            ->paginate(10);
+        // 変数 $sales に代入し、セミコロンをつける
+        $sales = Sale::getUserPurchases(Auth::id());
             
         return view('mypage.purchases', compact('sales'));
     }

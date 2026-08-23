@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\RegisterStoreRequest; // ★追加：リクエストクラスのインポート
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
@@ -20,23 +21,17 @@ class RegisteredUserController extends Controller
         return view('auth.register');
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(RegisterStoreRequest $request): RedirectResponse // ★変更：引数を RegisterStoreRequest にする
     {
-        $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'name_kanji' => ['required', 'string', 'max:255'],
-            'name_kana' => ['required', 'string', 'max:255', 'regex:/^[ァ-ヶー]+$/u'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
-            'password' => ['required', 'confirmed', Rules\Password::defaults()],
-        ]);
+        // ★削除：コントローラ内の $request->validate([...]) は削除しました
 
         $user = User::create([
             'name' => $request->name,
             'name_kanji' => $request->name_kanji,
             'name_kana' => $request->name_kana,
             'email' => $request->email,
-            'password' => Hash::make($request->password), // モデルで 'hashed' でも、ここはそのまま記述でOKです
-            'company_id' => $request->company_id, // ここで保存！
+            'password' => Hash::make($request->password),
+            'company_id' => $request->company_id,
         ]);
 
         event(new Registered($user));

@@ -32,7 +32,8 @@ class MypageController extends Controller
      */
     public function show($id)
     {
-        $product = Product::findOrFail($id);
+        // ★ 共通メソッドに置き換え
+        $product = Product::findProductOrFail($id);
         
         return view('mypage.show', compact('product'));
     }
@@ -42,7 +43,8 @@ class MypageController extends Controller
      */
     public function edit($id)
     {
-        $product = Product::findOrFail($id);
+        // ★ 共通メソッドに置き換え
+        $product = Product::findProductOrFail($id);
         return view('products.edit', compact('product'));
     }
 
@@ -51,14 +53,16 @@ class MypageController extends Controller
      */
     public function destroy($id)
     {
-        $product = Product::findOrFail($id);
+        // ★ 共通メソッドに置き換え
+        $product = Product::findProductOrFail($id);
         
         // ログインユーザーが所有者かチェック
         if ($product->user_id !== Auth::id()) {
             return redirect()->route('mypage.index')->with('error', '権限がありません');
         }
 
-        $product->delete();
+        // 商品モデル側の削除メソッドを利用するとさらに綺麗ですが、ここで直接deleteでもOKです
+        $product->deleteProduct();
         
         return redirect()->route('mypage.index')->with('success', '商品を削除しました');
     }

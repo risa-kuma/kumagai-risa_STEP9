@@ -26,7 +26,7 @@ class CartController extends Controller
         $quantity = (int)$request->input('quantity', 1);
 
         // リレーションの company を一緒に読み込む
-        $product = Product::with('company')->findOrFail($productId);
+        $product = Product::findProductOrFail($productId);
         $cart = session()->get('cart', []);
 
         if (isset($cart[$productId])) {
