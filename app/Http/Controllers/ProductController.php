@@ -59,13 +59,11 @@ class ProductController extends Controller
      */
     public function show($id)
     {
-        // ★ モデル側のメソッドに変更
         $product = Product::findProductOrFail($id);
         
-        $is_like = false;
-        if (Auth::check()) {
-            $is_like = $product->likes()->where('user_id', Auth::id())->exists();
-        }
+        // モデル側のメソッドを使用して判定
+        $is_like = Auth::check() ? $product->isLikedBy(Auth::id()) : false;
+
         return view('products.show', compact('product', 'is_like'));
     }
 
@@ -122,18 +120,12 @@ class ProductController extends Controller
      */
     public function like(Product $product)
     {
-        if (!Auth::check()) return redirect()->route('login');
-        
-        $user = Auth::user();
-        $like = $product->likes()->where('user_id', $user->id);
-
-        if ($like->exists()) {
-            $like->delete();
-            $message = 'いいねを解除しました。';
-        } else {
-            $product->likes()->create(['user_id' => $user->id]);
-            $message = 'いいねしました！';
+        if (!Auth::check()) {
+            return redirect()->route('login');
         }
+
+        // モデル側のメソッドを呼び出してトグル処理とメッセージ取得を行う
+        $message = $product->toggleLike(Auth::id());
 
         return back()->with('success', $message);
     }

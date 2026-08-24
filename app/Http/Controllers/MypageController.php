@@ -18,10 +18,7 @@ class MypageController extends Controller
         // 変数名をスネークケースに統一
         $my_products = Product::ofUser($user->id)->get();
         
-        $my_sales = Sale::with('product')
-            ->where('user_id', $user->id)
-            ->orderBy('created_at', 'asc')
-            ->get();
+        $my_sales = Sale::getUserSales($user->id);
         
         // compactで渡す変数名もスネークケースに合わせる
         return view('mypage.index', compact('user', 'my_products', 'my_sales'));

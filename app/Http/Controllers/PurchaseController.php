@@ -40,11 +40,8 @@ class PurchaseController extends Controller
         $quantity = (int) $validated['quantity'];
 
         try {
-            DB::transaction(function () use ($productId, $quantity) {
-                // Product モデル側の処理メソッドに委譲（在庫減算や sales への登録）
-                Product::processPurchase($productId, Auth::id(), $quantity);
-            });
-
+            Product::processPurchase($productId, Auth::id(), $quantity);
+            
             return redirect()->route('products.index')->with('success', 'ご購入ありがとうございました！');
 
         } catch (\Exception $e) {

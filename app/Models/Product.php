@@ -126,4 +126,27 @@ class Product extends Model
     {
         return self::with('company')->findOrFail($id);
     }
+    /**
+     * 指定したユーザーがお気に入り登録しているか判定する
+     */
+    public function isLikedBy($userId)
+    {
+        return $this->likes()->where('user_id', $userId)->exists();
+    }
+
+    /**
+     * お気に入りの登録・解除を切り替える
+     */
+    public function toggleLike($userId)
+    {
+        $like = $this->likes()->where('user_id', $userId);
+
+        if ($like->exists()) {
+            $like->delete();
+            return 'いいねを解除しました。';
+        } else {
+            $this->likes()->create(['user_id' => $userId]);
+            return 'いいねしました！';
+        }
+    }
 }
