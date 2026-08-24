@@ -83,4 +83,70 @@ class Product extends Model
             ]);
         });
     }
+    /**
+     * 商品を登録する
+     */
+    public static function createProduct(array $data, $imageFile = null)
+    {
+        if ($imageFile) {
+            $data['img_path'] = $imageFile->store('products', 'public');
+        }
+        return self::create($data);
+    }
+
+    /**
+     * 商品を更新する
+     */
+    public function updateProduct(array $data, $imageFile = null)
+    {
+        if ($imageFile) {
+            if ($this->img_path) {
+                \Illuminate\Support\Facades\Storage::disk('public')->delete($this->img_path);
+            }
+            $data['img_path'] = $imageFile->store('products', 'public');
+        }
+
+        return $this->update($data);
+    }
+
+    /**
+     * 商品を削除する（画像も一緒に削除）
+     */
+    public function deleteProduct()
+    {
+        if ($this->img_path) {
+            \Illuminate\Support\Facades\Storage::disk('public')->delete($this->img_path);
+        }
+        return $this->delete();
+    }
+    /**
+     * ID指定で商品を取得する（見つからない場合は404エラー、companyリレーション付き）
+     */
+    public static function findProductOrFail($id): self
+    {
+        return self::with('company')->findOrFail($id);
+    }
+    /**
+     * 指定したユーザーがお気に入り登録しているか判定する
+     */
+    public function isLikedBy($userId)
+    {
+        return $this->likes()->where('user_id', $userId)->exists();
+    }
+
+    /**
+     * お気に入りの登録・解除を切り替える
+     */
+    public function toggleLike($userId)
+    {
+        $like = $this->likes()->where('user_id', $userId);
+
+        if ($like->exists()) {
+            $like->delete();
+            return 'いいねを解除しました。';
+        } else {
+            $this->likes()->create(['user_id' => $userId]);
+            return 'いいねしました！';
+        }
+    }
 }

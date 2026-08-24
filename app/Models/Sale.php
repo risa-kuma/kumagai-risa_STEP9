@@ -35,4 +35,18 @@ class Sale extends Model
     {
         return $this->belongsTo(User::class);
     }
+    public static function getUserPurchases($userId)
+    {
+    return self::with('product')
+        ->where('user_id', $userId)
+        ->orderBy('created_at', 'asc')
+        ->paginate(10);
+    }
+    public static function getUserSales($userId)
+    {
+        return self::with('product')
+            ->where('user_id', $userId)
+            ->orderBy('created_at', 'asc')
+            ->get();
+    }
 }

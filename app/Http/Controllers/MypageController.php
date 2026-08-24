@@ -18,10 +18,7 @@ class MypageController extends Controller
         // 変数名をスネークケースに統一
         $my_products = Product::ofUser($user->id)->get();
         
-        $my_sales = Sale::with('product')
-            ->where('user_id', $user->id)
-            ->orderBy('created_at', 'asc')
-            ->get();
+        $my_sales = Sale::getUserSales($user->id);
         
         // compactで渡す変数名もスネークケースに合わせる
         return view('mypage.index', compact('user', 'my_products', 'my_sales'));
@@ -32,7 +29,8 @@ class MypageController extends Controller
      */
     public function show($id)
     {
-        $product = Product::findOrFail($id);
+        // ★ 共通メソッドに置き換え
+        $product = Product::findProductOrFail($id);
         
         return view('mypage.show', compact('product'));
     }
@@ -42,7 +40,8 @@ class MypageController extends Controller
      */
     public function edit($id)
     {
-        $product = Product::findOrFail($id);
+        // ★ 共通メソッドに置き換え
+        $product = Product::findProductOrFail($id);
         return view('products.edit', compact('product'));
     }
 
@@ -51,14 +50,16 @@ class MypageController extends Controller
      */
     public function destroy($id)
     {
-        $product = Product::findOrFail($id);
+        // ★ 共通メソッドに置き換え
+        $product = Product::findProductOrFail($id);
         
         // ログインユーザーが所有者かチェック
         if ($product->user_id !== Auth::id()) {
             return redirect()->route('mypage.index')->with('error', '権限がありません');
         }
 
-        $product->delete();
+        // 商品モデル側の削除メソッドを利用するとさらに綺麗ですが、ここで直接deleteでもOKです
+        $product->deleteProduct();
         
         return redirect()->route('mypage.index')->with('success', '商品を削除しました');
     }

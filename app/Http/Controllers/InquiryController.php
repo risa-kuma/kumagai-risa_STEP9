@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Mail\InquiryMail;
 use App\Models\Inquiry;
-use Illuminate\Http\Request;
+use App\Http\Requests\InquiryStoreRequest; // 1. 追加
 use Illuminate\Support\Facades\Mail;
 
 class InquiryController extends Controller
@@ -20,20 +20,14 @@ class InquiryController extends Controller
     /**
      * お問い合わせの送信・保存処理
      */
-    public function store(Request $request)
+    // 2. 引数を Request から InquiryStoreRequest に変更
+    public function store(InquiryStoreRequest $request)
     {
-        $validated = $request->validate([
-            'name'    => 'required|string|max:255',
-            'email'   => 'required|email|max:255',
-            'message' => 'required|string',
-        ]);
+        // 3. バリデーションはFormRequest側で行われるため、validate() の記述は不要
+        $validated = $request->validated();
 
         try {
-            Inquiry::create([
-                'name'    => $validated['name'],
-                'email'   => $validated['email'],
-                'message' => $validated['message'],
-            ]);
+            Inquiry::createInquiry($validated);
 
             Mail::to(config('mail.from.address'))
                 ->send(new InquiryMail(
@@ -42,7 +36,6 @@ class InquiryController extends Controller
                     $validated['message']
                 ));
 
-            // ▼ 【修正】送信後の遷移先を仕様通りの商品一覧画面（products.index）に変更 ▼
             return redirect()
                 ->route('products.index')
                 ->with('success', 'お問い合わせを送信しました！');
@@ -52,6 +45,6 @@ class InquiryController extends Controller
                 ->back()
                 ->withInput()
                 ->with('error', '送信に失敗しました：' . $e->getMessage());
-        }
+            }
     }
 }

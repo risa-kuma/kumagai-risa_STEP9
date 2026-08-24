@@ -15,7 +15,7 @@ test('new users can register', function () {
     $response = $this->post('/register', [
         'name' => 'Test User',
         'name_kanji' => 'テスト 太郎',
-        'name_kana' => 'テスト タロウ',
+        'name_kana' => 'テストタロウ',
         'email' => 'test@example.com',
         'password' => 'password',
         'password_confirmation' => 'password',
@@ -24,7 +24,7 @@ test('new users can register', function () {
 
     // 【重要】もしバリデーションエラーがあったら詳細を表示する
     if ($response->getSession()->has('errors')) {
-        dd($response->getSession()->get('errors')->toArray());
+        dd($response->getSession()->get('errors'));
     }
     // 認証状態の確認
     $this->assertAuthenticated();

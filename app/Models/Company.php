@@ -25,4 +25,18 @@ class Company extends Model
         $this->company_name = $newName;
         return $this->save();
     }
+    /**
+     * 全ての会社情報を取得する
+     */
+    public static function getAllCompanies()
+    {
+        return self::all();
+    }
+    /**
+     * 会社名から既存データを取得するか、なければ新規作成する
+     */
+    public static function findOrCreateByName(string $companyName): self
+    {
+        return self::firstOrCreate(['company_name' => $companyName]);
+    }
 }

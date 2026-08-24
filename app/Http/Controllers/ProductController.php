@@ -4,9 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Models\Company;
+use App\Http\Requests\ProductStoreRequest;
+use App\Http\Requests\ProductUpdateRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
 {
@@ -28,37 +29,27 @@ class ProductController extends Controller
      */
     public function create()
     {
-        $companies = Company::all();
+        $companies = Company::getAllCompanies();
         return view('products.create', compact('companies'));
     }
 
     /**
      * 商品登録処理
      */
-    public function store(Request $request)
+    public function store(ProductStoreRequest $request)
     {
-        $validated = $request->validate([
-            'product_name' => 'required|string|max:255',
-            'company_name' => 'nullable|string|max:255', // 自由入力用
-            'price'        => 'required|integer|min:0',
-            'stock'        => 'required|integer|min:0',
-            'description'  => 'nullable|string',
-            'img_path'     => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-        ]);
+        // バリデーション済みのデータを取得
+        $validated = $request->validated();
 
-        // 自由入力された会社名があれば処理
         if (!empty($validated['company_name'])) {
-            $company = Company::firstOrCreate(['company_name' => $validated['company_name']]);
+            $company = Company::findOrCreateByName($validated['company_name']);
             $validated['company_id'] = $company->id;
         }
 
-        if ($request->hasFile('img_path')) {
-            $validated['img_path'] = $request->file('img_path')->store('products', 'public');
-        }
-        
         $validated['user_id'] = Auth::id();
 
-        Product::create($validated);
+        // モデル側のメソッドを呼び出して登録（画像処理もモデル側へ委譲）
+        Product::createProduct($validated, $request->file('img_path'));
         
         return redirect()->route('mypage.index')->with('success', '商品を登録しました');
     }
@@ -68,13 +59,12 @@ class ProductController extends Controller
      */
     public function show($id)
     {
-        $product = Product::with('company')->findOrFail($id);
+        $product = Product::findProductOrFail($id);
         
-        $is_Like = false;
-        if (Auth::check()) {
-            $is_Like = $product->likes()->where('user_id', Auth::id())->exists();
-        }
-        return view('products.show', compact('product', 'isLike'));
+        // モデル側のメソッドを使用して判定
+        $is_like = Auth::check() ? $product->isLikedBy(Auth::id()) : false;
+
+        return view('products.show', compact('product', 'is_like'));
     }
 
     /**
@@ -82,41 +72,31 @@ class ProductController extends Controller
      */
     public function edit($id)
     {
-        $product = Product::findOrFail($id);
-        $companies = Company::all();
+        // ★ モデル側のメソッドに変更
+        $product = Product::findProductOrFail($id);
+        $companies = Company::getAllCompanies();
         return view('products.edit', compact('product', 'companies'));
     }
 
     /**
      * 商品更新処理
      */
-    public function update(Request $request, $id)
+    public function update(ProductUpdateRequest $request, $id)
     {
-        $validated = $request->validate([
-            'product_name' => 'required|string|max:255',
-            'company_name' => 'nullable|string|max:255', // 自由入力用
-            'price'        => 'required|integer|min:0',
-            'stock'        => 'required|integer|min:0',
-            'description'  => 'nullable|string',
-            'img_path'     => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-        ]);
+        // バリデーション済みのデータを取得
+        $validated = $request->validated();
 
-        $product = Product::findOrFail($id);
+        // ★ モデル側のメソッドに変更
+        $product = Product::findProductOrFail($id);
 
         // 自由入力された会社名があれば処理
         if (!empty($validated['company_name'])) {
-            $company = Company::firstOrCreate(['company_name' => $validated['company_name']]);
+            $company = Company::findOrCreateByName($validated['company_name']);
             $validated['company_id'] = $company->id;
         }
 
-        if ($request->hasFile('img_path')) {
-            if ($product->img_path) {
-                Storage::disk('public')->delete($product->img_path);
-            }
-            $validated['img_path'] = $request->file('img_path')->store('products', 'public');
-        }
-
-        $product->update($validated);
+        // モデル側のメソッドを呼び出して更新（画像処理もモデル側へ委譲）
+        $product->updateProduct($validated, $request->file('img_path'));
 
         return redirect()->route('mypage.show', $product->id)->with('success', '商品を更新しました');
     }
@@ -126,11 +106,12 @@ class ProductController extends Controller
      */
     public function destroy($id)
     {
-        $product = Product::findOrFail($id);
-        if ($product->img_path) {
-            Storage::disk('public')->delete($product->img_path);
-        }
-        $product->delete();
+        // ★ モデル側のメソッドに変更
+        $product = Product::findProductOrFail($id);
+        
+        // モデル側のメソッドを呼び出して削除（画像削除もモデル側へ委譲）
+        $product->deleteProduct();
+
         return redirect()->route('mypage.index')->with('success', '削除しました');
     }
 
@@ -139,18 +120,12 @@ class ProductController extends Controller
      */
     public function like(Product $product)
     {
-        if (!Auth::check()) return redirect()->route('login');
-        
-        $user = Auth::user();
-        $like = $product->likes()->where('user_id', $user->id);
-
-        if ($like->exists()) {
-            $like->delete();
-            $message = 'いいねを解除しました。';
-        } else {
-            $product->likes()->create(['user_id' => $user->id]);
-            $message = 'いいねしました！';
+        if (!Auth::check()) {
+            return redirect()->route('login');
         }
+
+        // モデル側のメソッドを呼び出してトグル処理とメッセージ取得を行う
+        $message = $product->toggleLike(Auth::id());
 
         return back()->with('success', $message);
     }
